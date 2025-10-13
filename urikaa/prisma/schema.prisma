@@ -1,0 +1,82 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  name          String
+  phone         String?  @unique
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  // relationships
+  friendsA      Friendship[] @relation("friendsA")
+  friendsB      Friendship[] @relation("friendsB")
+  locations     Location[]
+  emergencies   Emergency[]
+  rides         Ride[]
+  notifications Notification[]
+}
+
+model Friendship {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  aId       String
+  bId       String
+  a         User     @relation("friendsA", fields: [aId], references: [id])
+  b         User     @relation("friendsB", fields: [bId], references: [id])
+  @@unique([aId, bId])
+}
+
+model Location {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  lat       Float
+  lng       Float
+  accuracy  Float?
+  createdAt DateTime @default(now())
+}
+
+model Emergency {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  lat         Float
+  lng         Float
+  radiusMeters Int     @default(1000)
+  resolved    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  notifications Notification[]
+}
+
+model Ride {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id])
+  pickupLat     Float
+  pickupLng     Float
+  dropoffLat    Float
+  dropoffLng    Float
+  driverName    String?
+  vehiclePlate  String?
+  provider      String?
+  verified      Boolean  @default(false)
+  createdAt     DateTime @default(now())
+}
+
+model Notification {
+  id           String    @id @default(cuid())
+  recipientId  String
+  recipient    User      @relation(fields: [recipientId], references: [id])
+  emergencyId  String?
+  emergency    Emergency? @relation(fields: [emergencyId], references: [id])
+  message      String?
+  seen         Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+}
