@@ -1,0 +1,59 @@
+# Sentry AirWatch — Phase 0 edge stack.
+#
+# Everything runs on one edge machine with no internet. Bring it up with:
+#   cp .env.example .env   # then edit secrets
+#   docker compose up --build
+#
+# Services added in later build-order steps (fusion, threat, api, dashboard)
+# attach to the same `bus` and `db` and are commented in as they land.
+
+name: airwatch
+
+services:
+  bus:
+    image: nats:2.10-alpine
+    command: ["-js", "-m", "8222"]        # JetStream on, monitoring port
+    ports:
+      - "4222:4222"                        # client (local only in prod)
+      - "8222:8222"                        # monitoring
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O-", "http://localhost:8222/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-airwatch}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-airwatch}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./deploy/db-init:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "5432:5432"                        # local only in prod
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-airwatch}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  simulator:
+    build:
+      context: .
+      dockerfile: sim/Dockerfile
+    environment:
+      NATS_URL: nats://bus:4222
+      SIM_SEED: ${SIM_SEED:-}
+    ports:
+      - "8001:8001"                        # control panel + API
+    depends_on:
+      bus:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  db-data:

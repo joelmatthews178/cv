@@ -1,0 +1,39 @@
+name: bird_flock
+description: >
+  A flock of birds drifts across the watch zone and false alarms spike. The
+  system should hold these at INFO and raise no WARNING/CRITICAL alarm —
+  classification hints are "bird", speeds are low and headings wander.
+site:
+  name: Forward Operating Base Alpha
+  lat: 51.4800
+  lon: -0.6100
+  center_alt_m: 100
+
+sensors:
+  - { id: radar-01,    type: radar,     lat: 51.4800, lon: -0.6100, range_m: 6000, detection_prob: 0.75, position_noise_m: 30 }
+  - { id: rf-01,       type: rf,        lat: 51.4815, lon: -0.6075, range_m: 9000, detection_prob: 0.2,  bearing_noise_deg: 5 }
+  - { id: acoustic-01, type: acoustic,  lat: 51.4790, lon: -0.6120, range_m: 3000, detection_prob: 0.5,  bearing_noise_deg: 8 }
+  - { id: eoir-01,     type: eo_ir,     lat: 51.4800, lon: -0.6100, range_m: 4000, detection_prob: 0.5,  bearing_noise_deg: 3 }
+  - { id: rid-01,      type: remote_id, lat: 51.4800, lon: -0.6100, range_m: 8000, detection_prob: 0.98, requires_remote_id: true }
+
+objects:
+  - id: bird-1
+    kind: bird
+    classification: bird
+    waypoints:
+      - { lat: 51.5000, lon: -0.5900, alt_m: 90, t: 0 }
+      - { lat: 51.4850, lon: -0.6050, alt_m: 70, t: 120 }
+      - { lat: 51.4950, lon: -0.6200, alt_m: 95, t: 240 }
+  - id: bird-2
+    kind: bird
+    classification: bird
+    waypoints:
+      - { lat: 51.4980, lon: -0.5850, alt_m: 80, t: 10 }
+      - { lat: 51.4830, lon: -0.6000, alt_m: 60, t: 130 }
+      - { lat: 51.4930, lon: -0.6150, alt_m: 85, t: 250 }
+
+false_alarms:
+  rate_per_min: 3.0
+
+duration_s: 240
+tick_s: 1.0
