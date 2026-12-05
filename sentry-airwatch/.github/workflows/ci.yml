@@ -1,0 +1,48 @@
+name: AirWatch CI
+
+on:
+  push:
+    paths:
+      - "sentry-airwatch/**"
+  pull_request:
+    paths:
+      - "sentry-airwatch/**"
+
+defaults:
+  run:
+    working-directory: sentry-airwatch
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install shared + simulator
+        run: |
+          python -m pip install --upgrade pip
+          pip install ./shared
+          pip install "./sim[dev]"
+
+      - name: Run tests
+        run: pytest sim -q
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Dependency vulnerability scan
+        run: |
+          python -m pip install --upgrade pip pip-audit
+          pip install ./shared ./sim
+          # Fail the build on known-vulnerable dependencies.
+          pip-audit --strict --progress-spinner=off

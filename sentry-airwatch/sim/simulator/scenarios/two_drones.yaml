@@ -1,0 +1,39 @@
+name: two_drones
+description: >
+  Two unknown drones approach simultaneously from different directions — one
+  from the north-east, one from the south-west — testing track association
+  and the dashboard's ability to hold two separate tracks.
+site:
+  name: Forward Operating Base Alpha
+  lat: 51.4800
+  lon: -0.6100
+  center_alt_m: 100
+
+sensors:
+  - { id: radar-01,    type: radar,     lat: 51.4800, lon: -0.6100, range_m: 6000, detection_prob: 0.92, position_noise_m: 18 }
+  - { id: rf-01,       type: rf,        lat: 51.4815, lon: -0.6075, range_m: 9000, detection_prob: 0.85, bearing_noise_deg: 3 }
+  - { id: acoustic-01, type: acoustic,  lat: 51.4790, lon: -0.6120, range_m: 3000, detection_prob: 0.7,  bearing_noise_deg: 6 }
+  - { id: eoir-01,     type: eo_ir,     lat: 51.4800, lon: -0.6100, range_m: 4000, detection_prob: 0.6,  bearing_noise_deg: 2 }
+  - { id: rid-01,      type: remote_id, lat: 51.4800, lon: -0.6100, range_m: 8000, detection_prob: 0.98, requires_remote_id: true }
+
+objects:
+  - id: drone-ne
+    kind: drone
+    classification: drone
+    drone_model_hint: "quad-class-2"
+    waypoints:
+      - { lat: 51.5150, lon: -0.5530, alt_m: 140, t: 0 }
+      - { lat: 51.4810, lon: -0.6090, alt_m: 70,  t: 170 }
+  - id: drone-sw
+    kind: drone
+    classification: drone
+    drone_model_hint: "fixed-wing-small"
+    waypoints:
+      - { lat: 51.4450, lon: -0.6700, alt_m: 160, t: 20 }
+      - { lat: 51.4795, lon: -0.6110, alt_m: 90,  t: 190 }
+
+false_alarms:
+  rate_per_min: 0.4
+
+duration_s: 200
+tick_s: 1.0

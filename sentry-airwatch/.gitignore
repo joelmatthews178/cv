@@ -1,0 +1,26 @@
+# Secrets — never commit real environment files or certs.
+.env
+.env.*
+!.env.example
+deploy/certs/*
+!deploy/certs/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / dashboard / mobile (added in later build steps)
+node_modules/
+dist/
+build/
+.expo/
+
+# OS / editor
+.DS_Store
+*.swp

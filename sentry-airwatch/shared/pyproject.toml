@@ -1,0 +1,16 @@
+[project]
+name = "airwatch-shared"
+version = "0.0.1"
+description = "Shared schemas and bus helpers for Sentry AirWatch"
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.6",
+    "nats-py>=2.7",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["airwatch_shared*"]
